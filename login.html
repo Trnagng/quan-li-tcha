@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>T-CHA HOUSE - Đăng nhập & Đăng ký</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      :root {
+        --gold: #c5a059;
+        --dark: #121212;
+        --card: #1a1a1a;
+      }
+      body {
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)),
+          url("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=2070");
+        background-size: cover;
+        background-position: center;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Segoe UI", sans-serif;
+        color: white;
+        margin: 0;
+      }
+      .auth-card {
+        background: var(--card);
+        border: 1px solid #333;
+        border-radius: 25px;
+        padding: 40px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+      }
+      .nav-pills .nav-link {
+        color: #888;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: 0.3s;
+        border: 1px solid transparent;
+      }
+      .nav-pills .nav-link.active {
+        background-color: var(--gold);
+        color: #000;
+        box-shadow: 0 4px 15px rgba(197, 160, 89, 0.3);
+      }
+      .form-control {
+        background: #222;
+        border: 1px solid #444;
+        color: white;
+        border-radius: 12px;
+        padding: 12px 15px;
+      }
+      .form-control:focus {
+        background: #252525;
+        color: white;
+        border-color: var(--gold);
+        box-shadow: none;
+      }
+      .input-group-text {
+        border-color: #444 !important;
+      }
+      .btn-gold {
+        background: var(--gold);
+        color: #000;
+        font-weight: 800;
+        border-radius: 12px;
+        padding: 14px;
+        width: 100%;
+        border: none;
+        transition: 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .btn-gold:hover {
+        background: #d4af37;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(197, 160, 89, 0.4);
+      }
+      .text-gold {
+        color: var(--gold);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <h1 class="fw-bold text-gold mb-1">T-CHA</h1>
+        <p id="form-title" class="text-white-50 small">
+          Chào mừng bạn quay trở lại
+        </p>
+      </div>
+
+      <ul
+        class="nav nav-pills nav-justified mb-4 p-1 bg-black rounded-3"
+        id="pills-tab"
+      >
+        <li class="nav-item">
+          <button
+            class="nav-link active"
+            id="tab-login"
+            onclick="toggleAuth('login')"
+          >
+            Đăng nhập
+          </button>
+        </li>
+        <li class="nav-item">
+          <button
+            class="nav-link"
+            id="tab-register"
+            onclick="toggleAuth('register')"
+          >
+            Đăng ký
+          </button>
+        </li>
+      </ul>
+
+      <form id="login-form">
+        <div class="mb-3">
+          <label class="form-label small text-white-50">Tên đăng nhập</label>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent border-end-0"
+              ><i class="fas fa-user text-gold"></i
+            ></span>
+            <input
+              type="text"
+              id="login-user"
+              class="form-control border-start-0"
+              placeholder="admin hoặc username"
+              required
+            />
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small text-white-50">Mật khẩu</label>
+          <div class="input-group">
+            <span class="input-group-text bg-transparent border-end-0"
+              ><i class="fas fa-lock text-gold"></i
+            ></span>
+            <input
+              type="password"
+              id="login-pass"
+              class="form-control border-start-0"
+              placeholder="••••••••"
+              required
+            />
+          </div>
+        </div>
+        <button type="submit" class="btn-gold mb-3">XÁC NHẬN ĐĂNG NHẬP</button>
+      </form>
+
+      <form id="register-form" class="d-none">
+        <div class="mb-3">
+          <label class="form-label small text-white-50">Họ và tên</label>
+          <input
+            type="text"
+            id="reg-name"
+            class="form-control"
+            placeholder="Nguyễn Văn A"
+            required
+          />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small text-white-50"
+            >Tên tài khoản mới</label
+          >
+          <input
+            type="text"
+            id="reg-user"
+            class="form-control"
+            placeholder="username123"
+            required
+          />
+        </div>
+        <div class="mb-4">
+          <label class="form-label small text-white-50"
+            >Mật khẩu (từ 6 ký tự)</label
+          >
+          <input
+            type="password"
+            id="reg-pass"
+            class="form-control"
+            placeholder="••••••••"
+            required
+          />
+        </div>
+        <button type="submit" class="btn-gold mb-3">TẠO TÀI KHOẢN MỚI</button>
+      </form>
+
+      <div class="text-center">
+        <a href="index.html" class="text-white-50 small text-decoration-none">
+          <i class="fas fa-home me-1"></i> Quay lại trang chủ
+        </a>
+      </div>
+    </div>
+
+    <script>
+      // 1. KHỞI TẠO ADMIN
+      function initAdmin() {
+        let users = JSON.parse(localStorage.getItem("all_users")) || [];
+        if (!users.find((u) => u.username === "admin")) {
+          users.push({
+            fullName: "Quản trị viên",
+            username: "admin",
+            password: "123",
+            role: "admin",
+          });
+          localStorage.setItem("all_users", JSON.stringify(users));
+        }
+      }
+      initAdmin();
+
+      // 2. CHUYỂN ĐỔI FORM
+      function toggleAuth(type) {
+        const loginForm = document.getElementById("login-form");
+        const regForm = document.getElementById("register-form");
+        const title = document.getElementById("form-title");
+
+        document
+          .getElementById("tab-login")
+          .classList.toggle("active", type === "login");
+        document
+          .getElementById("tab-register")
+          .classList.toggle("active", type === "register");
+
+        // Reset các trường nhập liệu khi chuyển form
+        loginForm.reset();
+        regForm.reset();
+
+        if (type === "login") {
+          loginForm.classList.remove("d-none");
+          regForm.classList.add("d-none");
+          title.innerText = "Chào mừng bạn quay trở lại";
+        } else {
+          loginForm.classList.add("d-none");
+          regForm.classList.remove("d-none");
+          title.innerText = "Trở thành thành viên của T-CHA";
+        }
+      }
+
+      // 3. XỬ LÝ ĐĂNG KÝ
+      document
+        .getElementById("register-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const fullName = document.getElementById("reg-name").value.trim();
+          const username = document
+            .getElementById("reg-user")
+            .value.trim()
+            .toLowerCase();
+          const password = document.getElementById("reg-pass").value;
+
+          if (password.length < 6) {
+            return Swal.fire({
+              icon: "warning",
+              title: "Mật khẩu quá ngắn",
+              text: "Vui lòng nhập tối thiểu 6 ký tự!",
+              background: "#1a1a1a",
+              color: "#fff",
+            });
+          }
+
+          let users = JSON.parse(localStorage.getItem("all_users")) || [];
+
+          if (users.find((u) => u.username === username)) {
+            return Swal.fire({
+              icon: "error",
+              title: "Lỗi",
+              text: "Tên đăng nhập này đã tồn tại!",
+              background: "#1a1a1a",
+              color: "#fff",
+            });
+          }
+
+          users.push({ fullName, username, password, role: "customer" });
+          localStorage.setItem("all_users", JSON.stringify(users));
+
+          Swal.fire({
+            icon: "success",
+            title: "Đăng ký thành công!",
+            text: "Bây giờ bạn có thể đăng nhập ngay.",
+            background: "#1a1a1a",
+            color: "#fff",
+            confirmButtonColor: "#c5a059",
+          }).then(() => {
+            toggleAuth("login");
+            document.getElementById("login-user").value = username;
+          });
+        });
+
+      // 4. XỬ LÝ ĐĂNG NHẬP
+      document
+        .getElementById("login-form")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const userIn = document
+            .getElementById("login-user")
+            .value.trim()
+            .toLowerCase();
+          const passIn = document.getElementById("login-pass").value;
+
+          let users = JSON.parse(localStorage.getItem("all_users")) || [];
+          const found = users.find(
+            (u) => u.username === userIn && u.password === passIn,
+          );
+
+          if (found) {
+            localStorage.setItem(
+              "user",
+              JSON.stringify({
+                fullName: found.fullName,
+                username: found.username,
+                role: found.role,
+              }),
+            );
+
+            Swal.fire({
+              icon: "success",
+              title: "Thành công!",
+              text: `Chào mừng ${found.fullName}!`,
+              showConfirmButton: false,
+              timer: 1200,
+              background: "#1a1a1a",
+              color: "#fff",
+            }).then(() => {
+              window.location.href =
+                found.role === "admin" ? "admin.html" : "index.html";
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "Đăng nhập thất bại",
+              text: "Tài khoản hoặc mật khẩu không đúng!",
+              background: "#1a1a1a",
+              color: "#fff",
+            });
+          }
+        });
+    </script>
+  </body>
+</html>

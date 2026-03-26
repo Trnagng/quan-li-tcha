@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>T-CHA ADMIN - Quản Lý Hệ Thống</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      :root {
+        --gold: #c5a059;
+        --dark-bg: #0f0f0f;
+        --card-bg: #1a1a1a;
+        --text-gray: #b0b0b0;
+      }
+      body {
+        background-color: var(--dark-bg);
+        color: #fff;
+        font-family: "Segoe UI", sans-serif;
+        overflow-x: hidden;
+      }
+      .sidebar {
+        background: #000;
+        height: 100vh;
+        position: fixed;
+        width: 240px;
+        border-right: 1px solid #333;
+        z-index: 100;
+      }
+      .main-content {
+        margin-left: 240px;
+        padding: 30px;
+        min-height: 100vh;
+      }
+      .admin-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 25px;
+        border: 1px solid #333;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      .stat-card {
+        background: var(--card-bg);
+        border-radius: 15px;
+        padding: 20px;
+        border-left: 5px solid var(--gold);
+        transition: 0.3s;
+      }
+      .stat-card:hover {
+        transform: translateY(-5px);
+      }
+      .stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--gold);
+      }
+
+      /* TAB NAVIGATION */
+      .nav-link {
+        color: var(--text-gray);
+        padding: 15px 25px;
+        transition: 0.3s;
+        cursor: pointer;
+        text-decoration: none;
+        display: block;
+      }
+      .nav-link:hover,
+      .nav-link.active {
+        color: var(--gold);
+        background: #1a1a1a;
+        border-left: 4px solid var(--gold);
+      }
+
+      /* STYLE BẢNG ĐƠN HÀNG SANG TRỌNG */
+      .table {
+        color: #fff !important;
+        margin-bottom: 0;
+      }
+      .table thead th {
+        background: #252525 !important;
+        color: var(--gold) !important;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+        border-bottom: 2px solid #333;
+        padding: 15px;
+      }
+      .table tbody td {
+        padding: 18px 15px;
+        border-bottom: 1px solid #2a2a2a;
+        vertical-align: middle;
+        background: transparent !important;
+        color: #fff !important;
+      }
+      .table tbody tr:hover {
+        background: rgba(197, 160, 89, 0.05) !important;
+      }
+
+      .order-id-text {
+        font-family: "Courier New", monospace;
+        font-weight: bold;
+        color: #fff !important;
+        background: #333;
+        padding: 4px 8px;
+        border-radius: 5px;
+      }
+
+      /* TRẠNG THÁI BADGE MỚI */
+      .status-badge {
+        font-size: 0.7rem;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        display: inline-block;
+        border: 1px solid transparent;
+      }
+      .status-Cho-xac-nhan,
+      .status-Đã-đặt {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+        border-color: rgba(255, 193, 7, 0.3);
+      }
+      .status-Dang-lam,
+      .status-Đang-làm {
+        background: rgba(13, 110, 253, 0.1);
+        color: #0d6efd;
+        border-color: rgba(13, 110, 253, 0.3);
+      }
+      .status-Dang-giao,
+      .status-Đang-giao {
+        background: rgba(255, 152, 0, 0.1);
+        color: #ff9800;
+        border-color: rgba(255, 152, 0, 0.3);
+      }
+      .status-Hoan-tat,
+      .status-Hoàn-tất {
+        background: rgba(25, 135, 84, 0.1);
+        color: #198754;
+        border-color: rgba(25, 135, 84, 0.3);
+      }
+      .status-Da-huy,
+      .status-Đã-hủy {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+        border-color: rgba(220, 53, 69, 0.3);
+      }
+
+      .btn-gold {
+        background: var(--gold);
+        color: #000;
+        font-weight: 700;
+        border: none;
+      }
+      .btn-gold:hover {
+        background: #d4af37;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="p-4 text-center">
+        <h3 class="text-gold fw-bold">T-CHA ADMIN</h3>
+        <p class="small text-muted" id="admin-name">Quản trị viên</p>
+      </div>
+      <nav class="nav flex-column mt-2">
+        <a class="nav-link active" onclick="showSection('dashboard')"
+          ><i class="fas fa-chart-line me-2"></i> Tổng quan</a
+        >
+        <a class="nav-link" onclick="showSection('menu')"
+          ><i class="fas fa-utensils me-2"></i> Thực đơn</a
+        >
+        <a class="nav-link" onclick="showSection('orders')">
+          <i class="fas fa-shopping-cart me-2"></i> Đơn hàng
+          <span class="badge bg-danger ms-2" id="order-badge">0</span>
+        </a>
+        <hr class="mx-3 border-secondary" />
+        <a class="nav-link text-danger" onclick="logoutAdmin()"
+          ><i class="fas fa-sign-out-alt me-2"></i> Đăng xuất</a
+        >
+      </nav>
+    </div>
+
+    <div class="main-content">
+      <div id="section-dashboard" class="admin-section">
+        <h2 class="mb-4">Bảng điều khiển</h2>
+        <div class="row g-4 mb-4">
+          <div class="col-md-4">
+            <div class="stat-card">
+              <p class="small mb-1 text-uppercase">Doanh thu thực tế</p>
+              <div class="stat-value" id="stat-revenue">0đ</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-card" style="border-left-color: #2ecc71">
+              <p class="small mb-1 text-uppercase">Đơn đang xử lý</p>
+              <div class="stat-value" id="stat-orders">0</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="stat-card" style="border-left-color: #3498db">
+              <p class="small mb-1 text-uppercase">Khách hàng</p>
+              <div class="stat-value" id="stat-users">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h5 class="text-gold mb-4">
+            <i class="fas fa-chart-area me-2"></i>Biểu đồ tăng trưởng
+          </h5>
+          <canvas id="revenueChart" height="100"></canvas>
+        </div>
+      </div>
+
+      <div id="section-orders" class="admin-section" style="display: none">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2 class="mb-0">Quản lý Đơn hàng</h2>
+          <div class="d-flex gap-2">
+            <input
+              type="text"
+              id="search-customer"
+              class="form-control form-control-sm"
+              placeholder="Tìm khách..."
+              oninput="renderOrders()"
+              style="width: 180px"
+            />
+            <select
+              id="filter-status"
+              class="form-select form-select-sm"
+              onchange="renderOrders()"
+              style="width: 150px"
+            >
+              <option value="all">Tất cả đơn</option>
+              <option value="Đã đặt">Chờ nhận đơn</option>
+              <option value="Đang làm">Đang làm</option>
+              <option value="Đang giao">Đang giao</option>
+              <option value="Hoàn tất">Đã hoàn tất</option>
+              <option value="Đã hủy">Đã hủy</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-card p-0 overflow-hidden">
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th style="width: 120px">Mã đơn</th>
+                  <th>Khách hàng</th>
+                  <th>Chi tiết món</th>
+                  <th>Tổng thanh toán</th>
+                  <th>Trạng thái</th>
+                  <th class="text-end">Hành động</th>
+                </tr>
+              </thead>
+              <tbody id="admin-order-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="section-menu" class="admin-section" style="display: none">
+        <h2 class="mb-4">Quản lý Thực đơn</h2>
+        <div class="row">
+          <div class="col-md-4">
+            <div class="admin-card">
+              <h5 id="form-title" class="text-gold mb-3">Thêm món mới</h5>
+              <form id="food-form" onsubmit="saveFood(event)">
+                <input type="hidden" id="food-id" />
+                <div class="mb-3">
+                  <label>Tên món</label
+                  ><input
+                    type="text"
+                    id="food-name"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label>Loại món</label>
+                  <select id="food-category" class="form-select">
+                    <option value="Trà sữa">Trà sữa</option>
+                    <option value="Cà phê">Cà phê</option>
+                    <option value="Đồ ăn nhanh">Đồ ăn nhanh</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label>Giá (VNĐ)</label
+                  ><input
+                    type="number"
+                    id="food-price"
+                    class="form-control"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label>Link hình ảnh</label
+                  ><input
+                    type="text"
+                    id="food-img"
+                    class="form-control"
+                    placeholder="https://..."
+                    required
+                  />
+                </div>
+                <button type="submit" class="btn btn-gold w-100 py-2">
+                  LƯU MÓN
+                </button>
+              </form>
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="admin-card">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Ảnh</th>
+                    <th>Sản phẩm</th>
+                    <th>Giá</th>
+                    <th class="text-end">Hành động</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-food-list"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // LOGIC JAVASCRIPT ĐÃ CẬP NHẬT RENDER
+      let foods = JSON.parse(localStorage.getItem("allFoods")) || [];
+      let revenueClaimed =
+        JSON.parse(localStorage.getItem("revenueClaimed")) || 0;
+
+      function checkAdminAuth() {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user || user.role !== "admin") window.location.href = "login.html";
+        else
+          document.getElementById("admin-name").innerText =
+            `Admin: ${user.fullName}`;
+      }
+
+      function showSection(name) {
+        document
+          .querySelectorAll(".admin-section")
+          .forEach((s) => (s.style.display = "none"));
+        document
+          .querySelectorAll(".nav-link")
+          .forEach((l) => l.classList.remove("active"));
+        const target = document.querySelector(
+          `[onclick="showSection('${name}')"]`,
+        );
+        if (target) target.classList.add("active");
+        document.getElementById("section-" + name).style.display = "block";
+        if (name === "dashboard") {
+          updateStats();
+          initChart();
+        }
+        if (name === "orders") renderOrders();
+        if (name === "menu") renderFoods();
+      }
+
+      function renderOrders() {
+        const orders = JSON.parse(localStorage.getItem("orders")) || [];
+        const list = document.getElementById("admin-order-list");
+        if (!list) return;
+
+        const query = document
+          .getElementById("search-customer")
+          .value.toLowerCase();
+        const statusFil = document.getElementById("filter-status").value;
+
+        let filtered = orders.filter((o) => {
+          const customerName = (o.customer || "Khách").toLowerCase();
+          const currentStatus = o.status || "Đã đặt";
+          return (
+            customerName.includes(query) &&
+            (statusFil === "all" || currentStatus === statusFil)
+          );
+        });
+
+        filtered.sort((a, b) => b.id - a.id);
+
+        list.innerHTML = filtered
+          .map((o) => {
+            const s = o.status || "Đã đặt";
+            let btnAction = "";
+            let btnCancel = "";
+
+            if (s === "Đã đặt" || s === "Chờ xác nhận") {
+              btnAction = `<button onclick="updateStatus('${o.id}', 'Đang làm')" class="btn btn-sm btn-warning px-3 fw-bold">Nhận đơn</button>`;
+            } else if (s === "Đang làm") {
+              btnAction = `<button onclick="updateStatus('${o.id}', 'Đang giao')" class="btn btn-sm btn-primary px-3 fw-bold">Giao hàng</button>`;
+            } else if (s === "Đang giao") {
+              btnAction = `<button onclick="completeOrder('${o.id}')" class="btn btn-sm btn-success px-3 fw-bold">Hoàn tất</button>`;
+            }
+
+            if (s !== "Hoàn tất" && s !== "Đã hủy") {
+              btnCancel = `<button onclick="updateStatus('${o.id}', 'Đã hủy')" class="btn btn-sm btn-outline-danger ms-2">Hủy</button>`;
+            } else {
+              btnCancel = `<button onclick="deleteOrder('${o.id}')" class="btn btn-sm text-muted ms-2"><i class="fas fa-trash"></i></button>`;
+            }
+
+            return `
+            <tr>
+              <td><span class="order-id-text">#${o.id.toString().slice(-4)}</span></td>
+              <td>
+                <div class="fw-bold text-white">${o.customer || "Khách lẻ"}</div>
+                <div class="small text-gold">${o.phone || "N/A"}</div>
+              </td>
+              <td class="small" style="max-width: 200px; color: #ccc;">${Array.isArray(o.items) ? o.items.join(", ") : o.items}</td>
+              <td class="text-gold fw-bold">${Number(o.total).toLocaleString()}đ</td>
+              <td><span class="status-badge status-${s.replace(/ /g, "-")}">${s}</span></td>
+              <td class="text-end"><div class="d-flex justify-content-end align-items-center">${btnAction}${btnCancel}</div></td>
+            </tr>`;
+          })
+          .join("");
+        updateStats();
+      }
+
+      // Giữ nguyên các hàm bổ trợ (updateStatus, completeOrder, deleteOrder, v.v.)
+      function updateStatus(id, newStatus) {
+        let allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+        allOrders = allOrders.map((o) =>
+          String(o.id) === String(id) ? { ...o, status: newStatus } : o,
+        );
+        localStorage.setItem("orders", JSON.stringify(allOrders));
+        renderOrders();
+        showToast(`Trạng thái: ${newStatus}`);
+      }
+
+      function completeOrder(id) {
+        let allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+        const idx = allOrders.findIndex((o) => String(o.id) === String(id));
+        if (idx > -1 && allOrders[idx].status !== "Hoàn tất") {
+          revenueClaimed += Number(allOrders[idx].total || 0);
+          localStorage.setItem(
+            "revenueClaimed",
+            JSON.stringify(revenueClaimed),
+          );
+          allOrders[idx].status = "Hoàn tất";
+          localStorage.setItem("orders", JSON.stringify(allOrders));
+          renderOrders();
+          showToast("Đơn hàng đã hoàn tất!");
+        }
+      }
+
+      function deleteOrder(id) {
+        Swal.fire({
+          title: "Xóa đơn hàng?",
+          text: "Hành động này không thể hoàn tác!",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#c5a059",
+          cancelButtonColor: "#d33",
+          confirmButtonText: "Xóa ngay",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            let allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+            allOrders = allOrders.filter((o) => String(o.id) !== String(id));
+            localStorage.setItem("orders", JSON.stringify(allOrders));
+            renderOrders();
+          }
+        });
+      }
+
+      function renderFoods() {
+        foods = JSON.parse(localStorage.getItem("allFoods")) || [];
+        const list = document.getElementById("admin-food-list");
+        list.innerHTML = foods
+          .map(
+            (f) => `
+          <tr>
+            <td><img src="${f.img}" width="40" height="40" style="border-radius:5px; object-fit:cover"></td>
+            <td>${f.name}<br><small class="text-muted">${f.category}</small></td>
+            <td class="text-gold">${Number(f.price).toLocaleString()}đ</td>
+            <td class="text-end">
+              <button class="btn btn-sm btn-outline-info" onclick="editFood('${f.id}')"><i class="fas fa-edit"></i></button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteFood('${f.id}')"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>`,
+          )
+          .join("");
+      }
+
+      function saveFood(e) {
+        e.preventDefault();
+        const idInput = document.getElementById("food-id").value;
+        const id = idInput || Date.now().toString();
+        const newFood = {
+          id: id,
+          name: document.getElementById("food-name").value,
+          category: document.getElementById("food-category").value,
+          price: Number(document.getElementById("food-price").value),
+          img: document.getElementById("food-img").value,
+        };
+        let currentFoods = JSON.parse(localStorage.getItem("allFoods")) || [];
+        const existingIdx = currentFoods.findIndex(
+          (f) => String(f.id) === String(id),
+        );
+        if (existingIdx > -1) currentFoods[existingIdx] = newFood;
+        else currentFoods.push(newFood);
+        localStorage.setItem("allFoods", JSON.stringify(currentFoods));
+        document.getElementById("food-form").reset();
+        document.getElementById("food-id").value = "";
+        document.getElementById("form-title").innerText = "Thêm món mới";
+        renderFoods();
+        showToast("Lưu thực đơn thành công!");
+      }
+
+      function editFood(id) {
+        const f = foods.find((x) => String(x.id) === String(id));
+        if (f) {
+          document.getElementById("food-id").value = f.id;
+          document.getElementById("food-name").value = f.name;
+          document.getElementById("food-category").value = f.category;
+          document.getElementById("food-price").value = f.price;
+          document.getElementById("food-img").value = f.img;
+          document.getElementById("form-title").innerText =
+            "Đang sửa: " + f.name;
+        }
+      }
+
+      function deleteFood(id) {
+        if (confirm("Xóa món này khỏi thực đơn?")) {
+          let currentFoods = JSON.parse(localStorage.getItem("allFoods")) || [];
+          currentFoods = currentFoods.filter(
+            (f) => String(f.id) !== String(id),
+          );
+          localStorage.setItem("allFoods", JSON.stringify(currentFoods));
+          renderFoods();
+        }
+      }
+
+      function updateStats() {
+        const allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+        document.getElementById("stat-revenue").innerText =
+          revenueClaimed.toLocaleString() + "đ";
+        const pending = allOrders.filter(
+          (o) => o.status !== "Hoàn tất" && o.status !== "Đã hủy",
+        ).length;
+        document.getElementById("stat-orders").innerText = pending;
+        document.getElementById("order-badge").innerText = pending;
+        const users = JSON.parse(localStorage.getItem("all_users")) || [];
+        document.getElementById("stat-users").innerText =
+          users.length > 0 ? users.length : 1;
+      }
+
+      function initChart() {
+        const ctx = document.getElementById("revenueChart").getContext("2d");
+        if (window.myChart) window.myChart.destroy();
+        window.myChart = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+            datasets: [
+              {
+                label: "Doanh thu (VNĐ)",
+                data: [
+                  120000,
+                  190000,
+                  150000,
+                  250000,
+                  220000,
+                  300000,
+                  revenueClaimed,
+                ],
+                borderColor: "#c5a059",
+                tension: 0.4,
+                fill: true,
+                backgroundColor: "rgba(197, 160, 89, 0.1)",
+              },
+            ],
+          },
+          options: {
+            plugins: { legend: { labels: { color: "#fff" } } },
+            scales: {
+              y: { grid: { color: "#333" }, ticks: { color: "#b0b0b0" } },
+              x: { grid: { display: false }, ticks: { color: "#b0b0b0" } },
+            },
+          },
+        });
+      }
+
+      function showToast(m) {
+        Swal.fire({
+          toast: true,
+          position: "top-end",
+          icon: "success",
+          title: m,
+          showConfirmButton: false,
+          timer: 1500,
+          background: "#1a1a1a",
+          color: "#fff",
+        });
+      }
+
+      function logoutAdmin() {
+        localStorage.removeItem("user");
+        window.location.href = "login.html";
+      }
+
+      window.onload = () => {
+        checkAdminAuth();
+        showSection("dashboard");
+      };
+    </script>
+  </body>
+</html>

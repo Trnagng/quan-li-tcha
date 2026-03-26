@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lịch sử mua hàng - T-CHA HOUSE</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      :root {
+        --gold: #c5a059;
+        --dark: #0a0a0a;
+        --card: #161616;
+        --text-gray: #b0b0b0;
+      }
+      body {
+        background: var(--dark);
+        color: #fff;
+        font-family: "Segoe UI", sans-serif;
+        min-height: 100vh;
+      }
+      .navbar {
+        background: #000 !important;
+        border-bottom: 1px solid #333;
+      }
+      .order-item {
+        background: var(--card);
+        border: 1px solid #333;
+        border-radius: 20px;
+        margin-bottom: 30px;
+        overflow: hidden;
+        transition: 0.3s;
+      }
+      .order-item:hover {
+        border-color: var(--gold);
+        transform: translateY(-5px);
+      }
+      .track-container {
+        display: flex;
+        justify-content: space-between;
+        padding: 25px 40px;
+        position: relative;
+        background: #111;
+        border-bottom: 1px solid #222;
+      }
+      .track-step {
+        text-align: center;
+        position: relative;
+        z-index: 2;
+        flex: 1;
+      }
+      .track-icon {
+        width: 45px;
+        height: 45px;
+        background: #333;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 10px;
+        font-size: 18px;
+        color: #666;
+        transition: 0.5s ease;
+        border: 2px solid transparent;
+      }
+      .track-text {
+        font-size: 10px;
+        font-weight: 800;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .track-line {
+        position: absolute;
+        top: 48px;
+        left: 12%;
+        right: 12%;
+        height: 3px;
+        background: #333;
+        z-index: 1;
+      }
+      .step-active .track-icon {
+        background: #000;
+        color: var(--gold);
+        border-color: var(--gold);
+        box-shadow: 0 0 15px rgba(197, 160, 89, 0.4);
+      }
+      .step-active .track-text {
+        color: var(--gold);
+      }
+      .step-complete .track-icon {
+        background: var(--gold);
+        color: #000;
+        border-color: var(--gold);
+      }
+      .step-complete .track-text {
+        color: #fff;
+      }
+
+      .product-detail {
+        padding: 12px 25px;
+        border-bottom: 1px dashed #222;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .btn-reorder {
+        background: var(--gold);
+        color: #000;
+        border: none;
+        font-weight: 800;
+        border-radius: 30px;
+        padding: 10px 25px;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+      }
+      .btn-rate {
+        border: 1px solid var(--gold);
+        background: transparent;
+        color: var(--gold);
+        font-weight: 800;
+        border-radius: 30px;
+        padding: 10px 25px;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+      }
+      .text-gold {
+        color: var(--gold) !important;
+      }
+      .rating-stars {
+        color: var(--gold);
+        font-size: 1.5rem;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-dark py-3 sticky-top">
+      <div class="container">
+        <a
+          class="navbar-brand text-gold fw-bold"
+          href="index.html"
+          style="font-size: 0.9rem"
+        >
+          <i class="fas fa-chevron-left me-2"></i>QUAY LẠI CỬA HÀNG
+        </a>
+        <div class="d-flex align-items-center">
+          <span class="text-white-50 small me-3" id="user-display-name"></span>
+          <i class="fas fa-user-circle text-gold h4 mb-0"></i>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container my-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <div class="text-center mb-5">
+            <h2 class="fw-bold animate__animated animate__fadeInDown">
+              <i class="fas fa-history text-gold me-3"></i>LỊCH SỬ ĐẶT MÓN
+            </h2>
+            <p class="text-white-50">Theo dõi hành trình món ngon của bạn</p>
+          </div>
+          <div id="history-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function getStatusIndex(status) {
+        const states = {
+          "Đã đặt": 1,
+          "Chờ xác nhận": 1,
+          "Đang chờ xử lý": 1,
+          "Đang làm": 2,
+          "Chế biến": 2,
+          "Đang giao": 3,
+          "Hoàn tất": 4,
+          "Thành công": 4,
+        };
+        return states[status] || 1;
+      }
+
+      function loadHistory() {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        document.getElementById("user-display-name").innerText =
+          `Chào, ${user.fullName.split(" ").pop()}`;
+
+        const allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+
+        // Lọc đơn hàng: ưu tiên theo username, nếu không có thì theo fullName
+        const myOrders = allOrders
+          .filter((o) => {
+            if (o.username) return o.username === user.username;
+            return o.customer === user.fullName;
+          })
+          .reverse(); // Đơn mới nhất lên đầu
+
+        const container = document.getElementById("history-content");
+
+        if (myOrders.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-5 animate__animated animate__fadeIn">
+                <i class="fas fa-box-open fa-4x text-secondary mb-4"></i>
+                <h4 class="text-muted">Bạn chưa có đơn hàng nào</h4>
+                <a href="index.html" class="btn btn-gold px-5 py-3 mt-3">ĐẶT MÓN NGAY</a>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = myOrders
+          .map((order) => {
+            const sIdx = getStatusIndex(order.status);
+
+            // Xử lý hiển thị danh sách món
+            let itemsHTML = "";
+            if (order.rawItems && Array.isArray(order.rawItems)) {
+              itemsHTML = order.rawItems
+                .map(
+                  (item) => `
+                    <div class="product-detail px-4">
+                        <span class="text-white"><i class="fas fa-utensils text-gold me-3"></i>${item.name}</span>
+                        <span class="text-white-50 small">x${item.quantity}</span>
+                    </div>`,
+                )
+                .join("");
+            } else {
+              itemsHTML = `<div class="px-4 py-3 text-white-50 small italic">${order.items || "Chi tiết món ăn đang cập nhật"}</div>`;
+            }
+
+            return `
+            <div class="order-item shadow-lg animate__animated animate__fadeInUp">
+                <div class="track-container">
+                    <div class="track-line"></div>
+                    <div class="track-step ${sIdx >= 1 ? (sIdx > 1 ? "step-complete" : "step-active") : ""}">
+                        <div class="track-icon"><i class="fas fa-receipt"></i></div>
+                        <div class="track-text">Nhận đơn</div>
+                    </div>
+                    <div class="track-step ${sIdx >= 2 ? (sIdx > 2 ? "step-complete" : "step-active") : ""}">
+                        <div class="track-icon"><i class="fas fa-fire-alt"></i></div>
+                        <div class="track-text">Chế biến</div>
+                    </div>
+                    <div class="track-step ${sIdx >= 3 ? (sIdx > 3 ? "step-complete" : "step-active") : ""}">
+                        <div class="track-icon"><i class="fas fa-shipping-fast"></i></div>
+                        <div class="track-text">Đang giao</div>
+                    </div>
+                    <div class="track-step ${sIdx >= 4 ? "step-complete" : ""}">
+                        <div class="track-icon"><i class="fas fa-check-double"></i></div>
+                        <div class="track-text">Hoàn tất</div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-dark d-flex justify-content-between align-items-center px-4 border-bottom border-secondary">
+                    <span class="small">Mã đơn: <b class="text-gold">#${order.id}</b></span>
+                    <span class="badge bg-dark border border-secondary rounded-pill fw-normal text-white-50">${order.date}</span>
+                </div>
+
+                <div class="order-body">${itemsHTML}</div>
+
+                <div class="p-4 d-flex flex-wrap justify-content-between align-items-center bg-black gap-3">
+                    <div>
+                        <div class="text-white-50 small mb-1">Thanh toán: <b>${order.method || "Tiền mặt"}</b></div>
+                        <div class="text-white-50 small">Tổng cộng: <span class="text-gold fw-bold h4 ms-2">${order.total.toLocaleString()}đ</span></div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        ${sIdx === 4 ? `<button class="btn-rate" onclick="openRating('${order.id}')"><i class="fas fa-star me-2"></i>Đánh giá</button>` : ""}
+                        <button class="btn-reorder" onclick="reOrder('${order.id}')"><i class="fas fa-redo me-2"></i>Mua lại</button>
+                    </div>
+                </div>
+            </div>`;
+          })
+          .join("");
+      }
+
+      function openRating(orderId) {
+        Swal.fire({
+          title: '<span style="color: #c5a059">ĐÁNH GIÁ ĐƠN HÀNG</span>',
+          background: "#161616",
+          html: `
+            <div class="rating-stars mb-3">
+                <i class="far fa-star star-btn" data-index="1"></i>
+                <i class="far fa-star star-btn" data-index="2"></i>
+                <i class="far fa-star star-btn" data-index="3"></i>
+                <i class="far fa-star star-btn" data-index="4"></i>
+                <i class="far fa-star star-btn" data-index="5"></i>
+            </div>
+            <textarea id="review-comment" class="form-control bg-dark text-white border-secondary" placeholder="Món ăn thế nào ạ?"></textarea>`,
+          showCancelButton: true,
+          confirmButtonColor: "#c5a059",
+          confirmButtonText: "GỬI ĐI",
+          didOpen: () => {
+            const stars = document.querySelectorAll(".star-btn");
+            stars.forEach((star) => {
+              star.onclick = (e) => {
+                const idx = e.target.dataset.index;
+                stars.forEach(
+                  (s, i) =>
+                    s.classList.toggle("fas", i < idx) ||
+                    s.classList.toggle("far", i >= idx),
+                );
+              };
+            });
+          },
+        }).then((result) => {
+          if (result.isConfirmed) showToast("Cảm ơn bạn đã đánh giá!");
+        });
+      }
+
+      function reOrder(orderId) {
+        const allOrders = JSON.parse(localStorage.getItem("orders")) || [];
+        const order = allOrders.find((o) => o.id === orderId);
+        if (order && order.rawItems) {
+          localStorage.setItem("cart", JSON.stringify(order.rawItems));
+          Swal.fire({
+            icon: "success",
+            title: "Đã thêm vào giỏ!",
+            text: "Chuyển đến trang đặt món?",
+            showCancelButton: true,
+            confirmButtonColor: "#c5a059",
+            confirmButtonText: "ĐI NGAY",
+          }).then((res) => {
+            if (res.isConfirmed) window.location.href = "index.html";
+          });
+        }
+      }
+
+      function showToast(msg) {
+        Swal.fire({
+          icon: "success",
+          title: msg,
+          toast: true,
+          position: "top-end",
+          showConfirmButton: false,
+          timer: 2000,
+          background: "#222",
+          color: "#fff",
+        });
+      }
+
+      window.onload = loadHistory;
+    </script>
+  </body>
+</html>
